@@ -56,7 +56,44 @@ USER_CUSTOM_FIELDS = {
 
 def setup_user_custom_fields():
 	"""Create or update FCM custom fields on the User DocType."""
-	create_custom_fields(USER_CUSTOM_FIELDS, update=True)
+	savepoint_name = "next_fcm_user_custom_fields"
+	frappe.db.savepoint(savepoint_name)
+	try:
+		create_custom_fields(USER_CUSTOM_FIELDS, ignore_validate=True, update=True)
+	except frappe.ValidationError:
+		# Fallback if an unrelated app left a broken DocType Link on User (e.g. missing linked DocType)
+		frappe.db.rollback(save_point=savepoint_name)
+		_create_custom_fields_bypass_doctype_links(USER_CUSTOM_FIELDS["User"])
+
+
+def _create_custom_fields_bypass_doctype_links(fields: list[dict]):
+	for df in fields:
+		field_name = f"User-{df['fieldname']}"
+		existing_name = frappe.db.get_value(
+			"Custom Field",
+			{"dt": "User", "fieldname": df["fieldname"]},
+			"name",
+		)
+		if existing_name:
+			doc = frappe.get_doc("Custom Field", existing_name)
+			doc.update(df)
+			doc.flags.ignore_validate = True
+			doc.db_update()
+		else:
+			doc = frappe.get_doc(
+				{
+					"doctype": "Custom Field",
+					"name": field_name,
+					"dt": "User",
+					"is_system_generated": 1,
+					**df,
+				}
+			)
+			doc.flags.ignore_validate = True
+			doc.db_insert()
+
+	frappe.db.updatedb("User")
+	frappe.clear_cache(doctype="User")
 
 
 def after_install():
