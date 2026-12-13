@@ -1,0 +1,58 @@
+name: Deploy to Test Server
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-test-server
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Pull & Restart on Test Server
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          BENCH_PATH: ${{ secrets.TEST_BENCH_PATH }}
+        with:
+          host: ${{ secrets.TEST_SSH_HOST }}
+          username: ${{ secrets.TEST_SSH_USER }}
+          key: ${{ secrets.TEST_SSH_KEY }}
+          port: ${{ secrets.TEST_SSH_PORT || 22 }}
+          script_stop: true
+          envs: BENCH_PATH
+          script: |
+            set -e
+
+            # Load common user paths (bench, pipx, nvm) for non-interactive SSH
+            [ -f "$HOME/.profile" ] && . "$HOME/.profile" || true
+            if [ -s "$HOME/.nvm/nvm.sh" ]; then
+              . "$HOME/.nvm/nvm.sh"
+            fi
+            export PATH="$HOME/.local/bin:/usr/local/bin:$PATH"
+
+            BENCH_DIR="${BENCH_PATH:-$HOME/frappe-bench}"
+            APP_DIR="$BENCH_DIR/apps/next_fcm"
+
+            if [ ! -d "$APP_DIR" ]; then
+              echo "Error: App directory not found at $APP_DIR"
+              exit 1
+            fi
+
+            echo "==> Pulling latest master in $APP_DIR"
+            git -C "$APP_DIR" fetch origin master
+            git -C "$APP_DIR" checkout master
+            git -C "$APP_DIR" pull --ff-only origin master
+
+            echo "==> Building assets for next_fcm"
+            cd "$BENCH_DIR"
+            bench build --app next_fcm
+
+            echo "==> Restarting bench services"
+            bench restart

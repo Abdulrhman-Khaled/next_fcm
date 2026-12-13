@@ -1,6 +1,6 @@
 ### Next Fcm
 
-ErpNext custom app tp preform mobile app notifications through FCM
+ErpNext custom app to send mobile app notifications through FCM services
 
 ### Installation
 
