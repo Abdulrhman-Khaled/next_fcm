@@ -1,0 +1,88 @@
+{
+ "actions": [],
+ "autoname": "format:{fcm_app}::{topic_name}",
+ "creation": "2026-12-13 15:10:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "topic_name",
+  "fcm_app",
+  "enabled",
+  "auto_subscribe_on_register",
+  "column_break_topic",
+  "firebase_topic_name",
+  "description"
+ ],
+ "fields": [
+  {
+   "fieldname": "topic_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Topic Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "fcm_app",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "FCM App",
+   "options": "FCM App",
+   "reqd": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Enabled"
+  },
+  {
+   "default": "0",
+   "description": "Automatically subscribe newly registered devices of this FCM App to this topic.",
+   "fieldname": "auto_subscribe_on_register",
+   "fieldtype": "Check",
+   "label": "Auto Subscribe on Register"
+  },
+  {
+   "fieldname": "column_break_topic",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Effective topic name sent to Firebase (includes FCM App topic_prefix if set).",
+   "fieldname": "firebase_topic_name",
+   "fieldtype": "Data",
+   "label": "Firebase Topic Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-13 15:10:00.000000",
+ "modified_by": "Administrator",
+ "module": "Next Fcm",
+ "name": "FCM Topic",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

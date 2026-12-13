@@ -1,0 +1,206 @@
+{
+ "actions": [],
+ "autoname": "FCM-INB-.#####",
+ "creation": "2026-12-13 15:15:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "fcm_app",
+  "user",
+  "fcm_device",
+  "device_id",
+  "column_break_ref",
+  "reference_doctype",
+  "reference_name",
+  "is_read",
+  "read_at",
+  "sent_at",
+  "section_content",
+  "title_en",
+  "body_en",
+  "column_break_ar",
+  "title_ar",
+  "body_ar",
+  "image",
+  "section_routing",
+  "action_type",
+  "route_doctype",
+  "route_docname",
+  "custom_route",
+  "external_url",
+  "extra_data",
+  "fcm_log"
+ ],
+ "fields": [
+  {
+   "fieldname": "fcm_app",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "FCM App",
+   "options": "FCM App"
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "User",
+   "options": "User",
+   "search_index": 1
+  },
+  {
+   "fieldname": "fcm_device",
+   "fieldtype": "Link",
+   "label": "FCM Device",
+   "options": "FCM Device",
+   "search_index": 1
+  },
+  {
+   "fieldname": "device_id",
+   "fieldtype": "Data",
+   "label": "Device ID",
+   "search_index": 1
+  },
+  {
+   "fieldname": "column_break_ref",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "reference_doctype",
+   "fieldtype": "Link",
+   "label": "Reference DocType",
+   "options": "DocType"
+  },
+  {
+   "fieldname": "reference_name",
+   "fieldtype": "Dynamic Link",
+   "label": "Reference Name",
+   "options": "reference_doctype"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_read",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Is Read"
+  },
+  {
+   "fieldname": "read_at",
+   "fieldtype": "Datetime",
+   "label": "Read At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sent_at",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Sent At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_content",
+   "fieldtype": "Section Break",
+   "label": "Content"
+  },
+  {
+   "fieldname": "title_en",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Title (EN)"
+  },
+  {
+   "fieldname": "body_en",
+   "fieldtype": "Small Text",
+   "label": "Body (EN)"
+  },
+  {
+   "fieldname": "column_break_ar",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "title_ar",
+   "fieldtype": "Data",
+   "label": "Title (AR)"
+  },
+  {
+   "fieldname": "body_ar",
+   "fieldtype": "Small Text",
+   "label": "Body (AR)"
+  },
+  {
+   "fieldname": "image",
+   "fieldtype": "Data",
+   "label": "Image URL"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_routing",
+   "fieldtype": "Section Break",
+   "label": "Routing & Trace"
+  },
+  {
+   "default": "None",
+   "fieldname": "action_type",
+   "fieldtype": "Select",
+   "label": "Action Type",
+   "options": "None\nDocType Record\nCustom Route\nExternal URL"
+  },
+  {
+   "fieldname": "route_doctype",
+   "fieldtype": "Link",
+   "label": "Route DocType",
+   "options": "DocType"
+  },
+  {
+   "fieldname": "route_docname",
+   "fieldtype": "Dynamic Link",
+   "label": "Route DocName",
+   "options": "route_doctype"
+  },
+  {
+   "fieldname": "custom_route",
+   "fieldtype": "Data",
+   "label": "Custom Route"
+  },
+  {
+   "fieldname": "external_url",
+   "fieldtype": "Data",
+   "label": "External URL"
+  },
+  {
+   "fieldname": "extra_data",
+   "fieldtype": "Code",
+   "label": "Extra Data",
+   "options": "JSON"
+  },
+  {
+   "fieldname": "fcm_log",
+   "fieldtype": "Link",
+   "label": "FCM Log",
+   "options": "FCM Log",
+   "read_only": 1
+  }
+ ],
+ "in_create": 1,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-13 15:15:00.000000",
+ "modified_by": "Administrator",
+ "module": "Next Fcm",
+ "name": "FCM Inbox",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

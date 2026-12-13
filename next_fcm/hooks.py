@@ -82,14 +82,13 @@ app_license = "mit"
 # Installation
 # ------------
 
-# before_install = "next_fcm.install.before_install"
-# after_install = "next_fcm.install.after_install"
+after_install = "next_fcm.install.after_install"
+after_migrate = ["next_fcm.install.after_migrate"]
 
 # Uninstallation
 # ------------
 
-# before_uninstall = "next_fcm.uninstall.before_uninstall"
-# after_uninstall = "next_fcm.uninstall.after_uninstall"
+before_uninstall = "next_fcm.install.before_uninstall"
 
 # Integration Setup
 # ------------------
@@ -137,34 +136,26 @@ app_license = "mit"
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
+doc_events = {
+	"*": {
+		"after_insert": "next_fcm.services.event_handler.handle_doc_event",
+		"on_update": "next_fcm.services.event_handler.handle_doc_event",
+		"on_submit": "next_fcm.services.event_handler.handle_doc_event",
+		"on_cancel": "next_fcm.services.event_handler.handle_doc_event",
+		"on_trash": "next_fcm.services.event_handler.handle_doc_event",
+	}
+}
 
 # Scheduled Tasks
 # ---------------
 
-# scheduler_events = {
-# 	"all": [
-# 		"next_fcm.tasks.all"
-# 	],
-# 	"daily": [
-# 		"next_fcm.tasks.daily"
-# 	],
-# 	"hourly": [
-# 		"next_fcm.tasks.hourly"
-# 	],
-# 	"weekly": [
-# 		"next_fcm.tasks.weekly"
-# 	],
-# 	"monthly": [
-# 		"next_fcm.tasks.monthly"
-# 	],
-# }
+scheduler_events = {
+	"cron": {
+		"* * * * *": [
+			"next_fcm.tasks.scheduler.process_scheduled_notifications",
+		]
+	}
+}
 
 # Testing
 # -------
@@ -238,9 +229,10 @@ app_license = "mit"
 # Automatically update python controller files with type annotations for this app.
 # export_python_type_annotations = True
 
-# default_log_clearing_doctypes = {
-# 	"Logging DocType Name": 30  # days to retain logs
-# }
+default_log_clearing_doctypes = {
+	"FCM Log": 60,
+	"FCM Inbox": 90,
+}
 
 # Translation
 # ------------

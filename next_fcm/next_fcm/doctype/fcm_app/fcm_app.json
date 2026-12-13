@@ -1,0 +1,136 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:app_name",
+ "creation": "2026-12-13 15:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "app_name",
+  "enabled",
+  "is_default",
+  "firebase_project_id",
+  "column_break_basic",
+  "default_android_channel_id",
+  "default_sound",
+  "topic_prefix",
+  "section_credentials",
+  "service_account_json_file",
+  "service_account_json",
+  "column_break_status",
+  "credentials_status",
+  "last_verified_at"
+ ],
+ "fields": [
+  {
+   "fieldname": "app_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "App Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Enabled"
+  },
+  {
+   "default": "0",
+   "fieldname": "is_default",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Is Default App"
+  },
+  {
+   "fieldname": "firebase_project_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Firebase Project ID"
+  },
+  {
+   "fieldname": "column_break_basic",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Default Android notification channel ID (e.g. high_importance_channel).",
+   "fieldname": "default_android_channel_id",
+   "fieldtype": "Data",
+   "label": "Default Android Channel ID"
+  },
+  {
+   "default": "default",
+   "fieldname": "default_sound",
+   "fieldtype": "Data",
+   "label": "Default Sound"
+  },
+  {
+   "description": "Optional prefix for Firebase topics (e.g. test_ or prod_) to isolate environments.",
+   "fieldname": "topic_prefix",
+   "fieldtype": "Data",
+   "label": "Topic Prefix"
+  },
+  {
+   "fieldname": "section_credentials",
+   "fieldtype": "Section Break",
+   "label": "Firebase Admin Credentials"
+  },
+  {
+   "description": "Upload the Firebase Admin SDK JSON file. It is kept private and imported into encrypted storage.",
+   "fieldname": "service_account_json_file",
+   "fieldtype": "Attach",
+   "label": "Service Account JSON File"
+  },
+  {
+   "description": "Encrypted Firebase Service Account JSON (auto-filled from uploaded file, or paste JSON directly).",
+   "fieldname": "service_account_json",
+   "fieldtype": "Password",
+   "label": "Service Account JSON"
+  },
+  {
+   "fieldname": "column_break_status",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Not Configured",
+   "fieldname": "credentials_status",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Credentials Status",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_verified_at",
+   "fieldtype": "Datetime",
+   "label": "Last Verified At",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-13 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Next Fcm",
+ "name": "FCM App",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

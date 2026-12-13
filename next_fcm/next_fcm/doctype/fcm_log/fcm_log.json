@@ -1,0 +1,214 @@
+{
+ "actions": [],
+ "autoname": "FCM-LOG-.#####",
+ "creation": "2026-12-13 15:15:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "source_type",
+  "fcm_app",
+  "status",
+  "dry_run",
+  "sent_at",
+  "duration_ms",
+  "column_break_refs",
+  "fcm_notification",
+  "fcm_event_rule",
+  "reference_doctype",
+  "reference_name",
+  "topic",
+  "section_counts",
+  "total_targeted",
+  "success_count",
+  "failure_count",
+  "column_break_summary",
+  "target_summary",
+  "error_summary",
+  "section_payload",
+  "payload_snapshot",
+  "section_details",
+  "details"
+ ],
+ "fields": [
+  {
+   "default": "Notification",
+   "fieldname": "source_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Source Type",
+   "options": "Notification\nEvent Rule\nAPI Call\nTest",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fcm_app",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "FCM App",
+   "options": "FCM App",
+   "read_only": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Success\nPartial Success\nFailed\nSkipped",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "dry_run",
+   "fieldtype": "Check",
+   "label": "Dry Run",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sent_at",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Sent At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "duration_ms",
+   "fieldtype": "Int",
+   "label": "Duration (ms)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_refs",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "fcm_notification",
+   "fieldtype": "Link",
+   "label": "FCM Notification",
+   "options": "FCM Notification",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fcm_event_rule",
+   "fieldtype": "Link",
+   "label": "FCM Event Rule",
+   "options": "FCM Event Rule",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reference_doctype",
+   "fieldtype": "Link",
+   "label": "Reference DocType",
+   "options": "DocType",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reference_name",
+   "fieldtype": "Dynamic Link",
+   "label": "Reference Name",
+   "options": "reference_doctype",
+   "read_only": 1
+  },
+  {
+   "fieldname": "topic",
+   "fieldtype": "Data",
+   "label": "Topic",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_counts",
+   "fieldtype": "Section Break",
+   "label": "Delivery Summary"
+  },
+  {
+   "default": "0",
+   "fieldname": "total_targeted",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Total Targeted",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "success_count",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Success Count",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "failure_count",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Failure Count",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_summary",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "target_summary",
+   "fieldtype": "Small Text",
+   "label": "Target Summary",
+   "read_only": 1
+  },
+  {
+   "fieldname": "error_summary",
+   "fieldtype": "Small Text",
+   "label": "Error Summary",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "section_payload",
+   "fieldtype": "Section Break",
+   "label": "Payload Snapshot"
+  },
+  {
+   "fieldname": "payload_snapshot",
+   "fieldtype": "Code",
+   "label": "Payload Snapshot",
+   "options": "JSON",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_details",
+   "fieldtype": "Section Break",
+   "label": "Device Delivery Details"
+  },
+  {
+   "fieldname": "details",
+   "fieldtype": "Table",
+   "label": "Details",
+   "options": "FCM Log Detail",
+   "read_only": 1
+  }
+ ],
+ "in_create": 1,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-13 15:15:00.000000",
+ "modified_by": "Administrator",
+ "module": "Next Fcm",
+ "name": "FCM Log",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -1,0 +1,171 @@
+{
+ "charts": [],
+ "content": "[{\"id\":\"hdr_shortcuts\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Next FCM</b></span>\",\"col\":12}},{\"id\":\"sc_notif\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"FCM Notification\",\"col\":4}},{\"id\":\"sc_rule\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"FCM Event Rule\",\"col\":4}},{\"id\":\"sc_device\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"FCM Device\",\"col\":4}},{\"id\":\"sc_log\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"FCM Log\",\"col\":4}},{\"id\":\"sc_app\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"FCM App\",\"col\":4}},{\"id\":\"sc_settings\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"FCM Settings\",\"col\":4}},{\"id\":\"hdr_links\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h5\\\"><b>Manage</b></span>\",\"col\":12}},{\"id\":\"card_core\",\"type\":\"card\",\"data\":{\"card_name\":\"Messaging & Rules\",\"col\":6}},{\"id\":\"card_infra\",\"type\":\"card\",\"data\":{\"card_name\":\"Apps, Devices & Logs\",\"col\":6}}]",
+ "creation": "2026-12-13 15:25:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "notification",
+ "idx": 0,
+ "is_hidden": 0,
+ "label": "Next Fcm",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Messaging & Rules",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "FCM Notification",
+   "link_count": 0,
+   "link_to": "FCM Notification",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "FCM Event Rule",
+   "link_count": 0,
+   "link_to": "FCM Event Rule",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "FCM Topic",
+   "link_count": 0,
+   "link_to": "FCM Topic",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Apps, Devices & Logs",
+   "link_count": 5,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "FCM App",
+   "link_count": 0,
+   "link_to": "FCM App",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "FCM Settings",
+   "link_count": 0,
+   "link_to": "FCM Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "FCM Device",
+   "link_count": 0,
+   "link_to": "FCM Device",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "FCM Inbox",
+   "link_count": 0,
+   "link_to": "FCM Inbox",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "FCM Log",
+   "link_count": 0,
+   "link_to": "FCM Log",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-13 15:25:00.000000",
+ "modified_by": "Administrator",
+ "module": "Next Fcm",
+ "name": "Next Fcm",
+ "number_cards": [],
+ "owner": "Administrator",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "sequence_id": 25.0,
+ "shortcuts": [
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "label": "FCM Notification",
+   "link_to": "FCM Notification",
+   "type": "DocType"
+  },
+  {
+   "color": "Green",
+   "doc_view": "List",
+   "label": "FCM Event Rule",
+   "link_to": "FCM Event Rule",
+   "type": "DocType"
+  },
+  {
+   "color": "Orange",
+   "doc_view": "List",
+   "label": "FCM Device",
+   "link_to": "FCM Device",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "FCM Log",
+   "link_to": "FCM Log",
+   "type": "DocType"
+  },
+  {
+   "color": "Purple",
+   "doc_view": "List",
+   "label": "FCM App",
+   "link_to": "FCM App",
+   "type": "DocType"
+  },
+  {
+   "color": "Cyan",
+   "doc_view": "Single",
+   "label": "FCM Settings",
+   "link_to": "FCM Settings",
+   "type": "DocType"
+  }
+ ],
+ "title": "Next Fcm"
+}

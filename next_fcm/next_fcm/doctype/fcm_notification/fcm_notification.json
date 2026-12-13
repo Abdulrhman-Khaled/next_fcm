@@ -1,0 +1,365 @@
+{
+ "actions": [],
+ "autoname": "FCM-NOTIF-.#####",
+ "creation": "2026-12-13 15:15:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "title",
+  "fcm_app",
+  "notification_type",
+  "status",
+  "column_break_target",
+  "target_mode",
+  "topic",
+  "topic_language",
+  "last_sent_at",
+  "last_log",
+  "section_targets",
+  "targets",
+  "section_content",
+  "title_en",
+  "body_en",
+  "column_break_ar",
+  "title_ar",
+  "body_ar",
+  "section_media",
+  "image",
+  "section_routing",
+  "action_type",
+  "route_doctype",
+  "route_docname",
+  "custom_route",
+  "external_url",
+  "column_break_extra",
+  "extra_data",
+  "section_schedule",
+  "schedule_type",
+  "scheduled_datetime",
+  "frequency",
+  "interval_hours",
+  "day_of_week",
+  "day_of_month",
+  "time_of_day",
+  "cron_expression",
+  "column_break_window",
+  "start_date",
+  "end_date",
+  "next_run_at",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Campaign / Internal Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "fcm_app",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "FCM App",
+   "options": "FCM App",
+   "reqd": 1
+  },
+  {
+   "default": "Push Notification",
+   "fieldname": "notification_type",
+   "fieldtype": "Select",
+   "label": "Notification Type",
+   "options": "Push Notification\nSilent / Data Only"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Draft\nScheduled\nActive Recurring\nQueued\nSent\nPartially Sent\nFailed\nSkipped\nPaused\nCancelled",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_target",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Audience List",
+   "fieldname": "target_mode",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Target Mode",
+   "options": "Audience List\nAll Active Devices\nTopic",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.target_mode=='Topic'",
+   "fieldname": "topic",
+   "fieldtype": "Link",
+   "label": "FCM Topic",
+   "mandatory_depends_on": "eval:doc.target_mode=='Topic'",
+   "options": "FCM Topic"
+  },
+  {
+   "default": "en",
+   "depends_on": "eval:doc.target_mode=='Topic'",
+   "description": "Language to send for this topic broadcast (create separate topics like offers_ar / offers_en for bilingual broadcasts).",
+   "fieldname": "topic_language",
+   "fieldtype": "Select",
+   "label": "Topic Message Language",
+   "options": "en\nar"
+  },
+  {
+   "fieldname": "last_sent_at",
+   "fieldtype": "Datetime",
+   "label": "Last Sent At",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_log",
+   "fieldtype": "Link",
+   "label": "Last FCM Log",
+   "no_copy": 1,
+   "options": "FCM Log",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.target_mode=='Audience List'",
+   "fieldname": "section_targets",
+   "fieldtype": "Section Break",
+   "label": "Target Audience"
+  },
+  {
+   "depends_on": "eval:doc.target_mode=='Audience List'",
+   "fieldname": "targets",
+   "fieldtype": "Table",
+   "label": "Targets",
+   "options": "FCM Notification Target"
+  },
+  {
+   "fieldname": "section_content",
+   "fieldtype": "Section Break",
+   "label": "Notification Content (EN / AR)"
+  },
+  {
+   "fieldname": "title_en",
+   "fieldtype": "Data",
+   "label": "Title (EN)"
+  },
+  {
+   "fieldname": "body_en",
+   "fieldtype": "Small Text",
+   "label": "Body (EN)"
+  },
+  {
+   "fieldname": "column_break_ar",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "title_ar",
+   "fieldtype": "Data",
+   "label": "Title (AR)"
+  },
+  {
+   "fieldname": "body_ar",
+   "fieldtype": "Small Text",
+   "label": "Body (AR)"
+  },
+  {
+   "fieldname": "section_media",
+   "fieldtype": "Section Break",
+   "label": "Media"
+  },
+  {
+   "description": "Attach or specify an image (must be publicly reachable by Firebase for rich notifications).",
+   "fieldname": "image",
+   "fieldtype": "Attach Image",
+   "label": "Notification Image"
+  },
+  {
+   "fieldname": "section_routing",
+   "fieldtype": "Section Break",
+   "label": "On-Click Deep Link / Routing"
+  },
+  {
+   "default": "None",
+   "fieldname": "action_type",
+   "fieldtype": "Select",
+   "label": "Action Type",
+   "options": "None\nDocType Record\nCustom Route\nExternal URL"
+  },
+  {
+   "depends_on": "eval:doc.action_type=='DocType Record'",
+   "fieldname": "route_doctype",
+   "fieldtype": "Link",
+   "label": "Route DocType",
+   "mandatory_depends_on": "eval:doc.action_type=='DocType Record'",
+   "options": "DocType"
+  },
+  {
+   "depends_on": "eval:doc.action_type=='DocType Record'",
+   "fieldname": "route_docname",
+   "fieldtype": "Dynamic Link",
+   "label": "Route Document",
+   "mandatory_depends_on": "eval:doc.action_type=='DocType Record'",
+   "options": "route_doctype"
+  },
+  {
+   "depends_on": "eval:doc.action_type=='Custom Route'",
+   "description": "e.g. /offers/ramadan or myapp://cart",
+   "fieldname": "custom_route",
+   "fieldtype": "Data",
+   "label": "Custom Route",
+   "mandatory_depends_on": "eval:doc.action_type=='Custom Route'"
+  },
+  {
+   "depends_on": "eval:doc.action_type=='External URL'",
+   "fieldname": "external_url",
+   "fieldtype": "Data",
+   "label": "External URL",
+   "mandatory_depends_on": "eval:doc.action_type=='External URL'"
+  },
+  {
+   "fieldname": "column_break_extra",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "Optional extra JSON key-value payload sent in FCM data.",
+   "fieldname": "extra_data",
+   "fieldtype": "Code",
+   "label": "Extra Data (JSON)",
+   "options": "JSON"
+  },
+  {
+   "fieldname": "section_schedule",
+   "fieldtype": "Section Break",
+   "label": "Scheduling"
+  },
+  {
+   "default": "Send Immediately",
+   "fieldname": "schedule_type",
+   "fieldtype": "Select",
+   "label": "Schedule Type",
+   "options": "Send Immediately\nScheduled Once\nRecurring",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.schedule_type=='Scheduled Once'",
+   "fieldname": "scheduled_datetime",
+   "fieldtype": "Datetime",
+   "label": "Scheduled Date & Time",
+   "mandatory_depends_on": "eval:doc.schedule_type=='Scheduled Once'"
+  },
+  {
+   "default": "Weekly",
+   "depends_on": "eval:doc.schedule_type=='Recurring'",
+   "fieldname": "frequency",
+   "fieldtype": "Select",
+   "label": "Frequency",
+   "mandatory_depends_on": "eval:doc.schedule_type=='Recurring'",
+   "options": "Hourly\nEvery N Hours\nDaily\nWeekly\nMonthly\nCustom Cron"
+  },
+  {
+   "default": "6",
+   "depends_on": "eval:doc.schedule_type=='Recurring' && doc.frequency=='Every N Hours'",
+   "fieldname": "interval_hours",
+   "fieldtype": "Int",
+   "label": "Every N Hours"
+  },
+  {
+   "default": "Thursday",
+   "depends_on": "eval:doc.schedule_type=='Recurring' && doc.frequency=='Weekly'",
+   "fieldname": "day_of_week",
+   "fieldtype": "Select",
+   "label": "Day of Week",
+   "options": "Monday\nTuesday\nWednesday\nThursday\nFriday\nSaturday\nSunday"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.schedule_type=='Recurring' && doc.frequency=='Monthly'",
+   "fieldname": "day_of_month",
+   "fieldtype": "Int",
+   "label": "Day of Month (1-31)"
+  },
+  {
+   "default": "09:00:00",
+   "depends_on": "eval:doc.schedule_type=='Recurring' && in_list(['Daily','Weekly','Monthly'], doc.frequency)",
+   "fieldname": "time_of_day",
+   "fieldtype": "Time",
+   "label": "Time of Day"
+  },
+  {
+   "depends_on": "eval:doc.schedule_type=='Recurring' && doc.frequency=='Custom Cron'",
+   "description": "Standard 5-field cron expression (e.g. 0 10 * * 4 for every Thursday at 10:00).",
+   "fieldname": "cron_expression",
+   "fieldtype": "Data",
+   "label": "Cron Expression"
+  },
+  {
+   "fieldname": "column_break_window",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.schedule_type=='Recurring'",
+   "fieldname": "start_date",
+   "fieldtype": "Date",
+   "label": "Start Date"
+  },
+  {
+   "depends_on": "eval:doc.schedule_type=='Recurring'",
+   "fieldname": "end_date",
+   "fieldtype": "Date",
+   "label": "End Date"
+  },
+  {
+   "fieldname": "next_run_at",
+   "fieldtype": "Datetime",
+   "label": "Next Run At",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "FCM Notification",
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-12-13 15:15:00.000000",
+ "modified_by": "Administrator",
+ "module": "Next Fcm",
+ "name": "FCM Notification",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

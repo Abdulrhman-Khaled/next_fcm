@@ -1,0 +1,137 @@
+{
+ "actions": [],
+ "creation": "2026-12-13 15:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "enabled",
+  "default_fcm_app",
+  "default_language",
+  "column_break_general",
+  "batch_size",
+  "dry_run_mode",
+  "auto_cleanup_invalid_tokens",
+  "section_api_logs",
+  "allow_guest_reference_binding",
+  "enable_in_app_inbox",
+  "log_success_details",
+  "column_break_retention",
+  "log_retention_days",
+  "inbox_retention_days"
+ ],
+ "fields": [
+  {
+   "default": "1",
+   "description": "Master switch for all outgoing FCM push notifications.",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enable FCM Service"
+  },
+  {
+   "description": "Fallback FCM App when not specified in API requests or notifications.",
+   "fieldname": "default_fcm_app",
+   "fieldtype": "Link",
+   "label": "Default FCM App",
+   "options": "FCM App"
+  },
+  {
+   "default": "en",
+   "fieldname": "default_language",
+   "fieldtype": "Select",
+   "label": "Default Language",
+   "options": "en\nar"
+  },
+  {
+   "fieldname": "column_break_general",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "500",
+   "description": "Tokens per FCM multicast request (Firebase maximum is 500).",
+   "fieldname": "batch_size",
+   "fieldtype": "Int",
+   "label": "Batch Size"
+  },
+  {
+   "default": "0",
+   "description": "Validate payloads with Firebase without delivering push notifications to user devices.",
+   "fieldname": "dry_run_mode",
+   "fieldtype": "Check",
+   "label": "Dry Run / Test Mode"
+  },
+  {
+   "default": "1",
+   "description": "Automatically deactivate FCM Device records when Firebase returns UNREGISTERED or INVALID_ARGUMENT.",
+   "fieldname": "auto_cleanup_invalid_tokens",
+   "fieldtype": "Check",
+   "label": "Auto Cleanup Invalid Tokens"
+  },
+  {
+   "fieldname": "section_api_logs",
+   "fieldtype": "Section Break",
+   "label": "API, Inbox & Log Retention"
+  },
+  {
+   "default": "0",
+   "description": "Allow unauthenticated (Guest) register_device API calls to link devices to a reference DocType/Name (e.g. Customer or Driver). Enable only if your mobile app handles auth externally.",
+   "fieldname": "allow_guest_reference_binding",
+   "fieldtype": "Check",
+   "label": "Allow Guest Reference Binding"
+  },
+  {
+   "default": "1",
+   "description": "Record sent notifications in FCM Inbox so mobile apps can fetch notification history.",
+   "fieldname": "enable_in_app_inbox",
+   "fieldtype": "Check",
+   "label": "Enable In-App Notification Inbox"
+  },
+  {
+   "default": "0",
+   "description": "Store per-device detail rows for successful deliveries as well as failures.",
+   "fieldname": "log_success_details",
+   "fieldtype": "Check",
+   "label": "Log Success Device Details"
+  },
+  {
+   "fieldname": "column_break_retention",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "60",
+   "description": "Days to retain FCM Log records before automatic log clearing.",
+   "fieldname": "log_retention_days",
+   "fieldtype": "Int",
+   "label": "Log Retention (Days)"
+  },
+  {
+   "default": "90",
+   "description": "Days to retain FCM Inbox records before automatic clearing.",
+   "fieldname": "inbox_retention_days",
+   "fieldtype": "Int",
+   "label": "Inbox Retention (Days)"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-13 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Next Fcm",
+ "name": "FCM Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
