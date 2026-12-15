@@ -247,3 +247,49 @@ class TestNextFCM(FrappeTestCase):
 		)
 		self.assertEqual(unreg["status"], "success")
 		self.assertIsNone(frappe.db.get_value("FCM Device", bound["device_name"], "user"))
+
+	def test_per_app_broadcast_route_policies(self):
+		app_doc = frappe.get_doc("FCM App", "Test Customer App")
+
+		# 1. Allow All DocTypes (default, e.g. official session-cookie apps)
+		app_doc.broadcast_route_policy = "Allow All DocTypes"
+		app_doc.broadcast_policy_doctypes = []
+		app_doc.save(ignore_permissions=True)
+
+		notif = frappe.get_doc(
+			{
+				"doctype": "FCM Notification",
+				"title": "Session App Broadcast",
+				"fcm_app": "Test Customer App",
+				"target_mode": "All Active Devices",
+				"title_en": "Record Updated",
+				"body_en": "Tap to view",
+				"action_type": "DocType Record",
+				"route_doctype": "User",
+				"route_docname": "Administrator",
+			}
+		)
+		notif.validate()
+
+		# 2. Block Listed DocTypes
+		app_doc.broadcast_route_policy = "Block Listed DocTypes"
+		app_doc.set("broadcast_policy_doctypes", [{"document_type": "User"}])
+		app_doc.save(ignore_permissions=True)
+
+		with self.assertRaises(frappe.ValidationError):
+			notif.validate()
+
+		notif.route_doctype = "FCM Topic"
+		notif.validate()
+
+		# 3. Allow Only Listed DocTypes
+		app_doc.broadcast_route_policy = "Allow Only Listed DocTypes"
+		app_doc.set("broadcast_policy_doctypes", [{"document_type": "FCM Topic"}])
+		app_doc.save(ignore_permissions=True)
+
+		notif.route_doctype = "FCM Topic"
+		notif.validate()
+
+		notif.route_doctype = "User"
+		with self.assertRaises(frappe.ValidationError):
+			notif.validate()

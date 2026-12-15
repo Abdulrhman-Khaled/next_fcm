@@ -24,6 +24,8 @@ class FCMNotification(Document):
 		if self.target_mode == "Audience List" and not self.targets:
 			frappe.throw(_("Please add at least one target row when Target Mode is Audience List."))
 
+		self._validate_broadcast_route_policy()
+
 		if self.target_mode == "Topic" and self.topic:
 			topic_app = frappe.db.get_value("FCM Topic", self.topic, "fcm_app")
 			if topic_app and topic_app != self.fcm_app:
@@ -42,6 +44,40 @@ class FCMNotification(Document):
 				frappe.throw(_("Scheduled Date & Time is required."))
 		elif self.schedule_type == "Recurring":
 			compute_next_run(self)
+
+	def _validate_broadcast_route_policy(self):
+		if (
+			self.target_mode not in ("All Active Devices", "Topic")
+			or self.action_type != "DocType Record"
+			or not self.route_doctype
+		):
+			return
+
+		app_doc = frappe.get_cached_doc("FCM App", self.fcm_app)
+		policy = app_doc.get("broadcast_route_policy") or "Allow All DocTypes"
+		if policy == "Allow All DocTypes":
+			return
+
+		listed = {
+			row.document_type
+			for row in (app_doc.get("broadcast_policy_doctypes") or [])
+			if row.document_type
+		}
+
+		if policy == "Block Listed DocTypes" and self.route_doctype in listed:
+			frappe.throw(
+				_(
+					"FCM App {0} blocks broadcasting {1} records to {2}. Use Target Mode = 'Audience List' to target only the authorized recipient."
+				).format(self.fcm_app, self.route_doctype, self.target_mode)
+			)
+
+		if policy == "Allow Only Listed DocTypes" and self.route_doctype not in listed:
+			allowed_label = ", ".join(sorted(listed)) if listed else _("None")
+			frappe.throw(
+				_(
+					"FCM App {0} only allows broadcasting DocType Records for: {1}. To route to {2}, use Target Mode = 'Audience List'."
+				).format(self.fcm_app, allowed_label, self.route_doctype)
+			)
 
 	def on_submit(self):
 		if self.schedule_type == "Send Immediately":

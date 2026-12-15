@@ -19,7 +19,11 @@
   "service_account_json",
   "column_break_status",
   "credentials_status",
-  "last_verified_at"
+  "last_verified_at",
+  "section_security_policy",
+  "auth_mode",
+  "broadcast_route_policy",
+  "broadcast_policy_doctypes"
  ],
  "fields": [
   {
@@ -106,11 +110,39 @@
    "fieldtype": "Datetime",
    "label": "Last Verified At",
    "read_only": 1
+  },
+  {
+   "fieldname": "section_security_policy",
+   "fieldtype": "Section Break",
+   "label": "Security & Broadcast Policy"
+  },
+  {
+   "default": "User Session / Per-User Token",
+   "description": "Select whether this mobile app authenticates via official ERPNext user sessions/tokens or a shared Admin API key.",
+   "fieldname": "auth_mode",
+   "fieldtype": "Select",
+   "label": "Authentication Mode",
+   "options": "User Session / Per-User Token\nShared Admin API Key"
+  },
+  {
+   "default": "Allow All DocTypes",
+   "description": "Controls which DocTypes can be deep-linked when broadcasting to All Active Devices or a Topic.",
+   "fieldname": "broadcast_route_policy",
+   "fieldtype": "Select",
+   "label": "Broadcast Route Policy",
+   "options": "Allow All DocTypes\nBlock Listed DocTypes\nAllow Only Listed DocTypes"
+  },
+  {
+   "depends_on": "eval:doc.broadcast_route_policy!='Allow All DocTypes'",
+   "fieldname": "broadcast_policy_doctypes",
+   "fieldtype": "Table",
+   "label": "Policy DocTypes",
+   "options": "FCM Broadcast Policy DocType"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-13 15:00:00.000000",
+ "modified": "2026-12-15 16:38:00.000000",
  "modified_by": "Administrator",
  "module": "Next Fcm",
  "name": "FCM App",
