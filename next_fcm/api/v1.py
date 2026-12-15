@@ -47,6 +47,7 @@ def register_device(
 	app_type: str | None = None,
 	reference_doctype: str | None = None,
 	reference_name: str | None = None,
+	user: str | None = None,
 	topics=None,
 ):
 	"""Register or refresh a mobile device FCM token and optional topic subscriptions."""
@@ -102,7 +103,30 @@ def register_device(
 	if app_type is not None:
 		device_doc.app_type = app_type
 
-	if session_user != "Guest":
+	if user is not None:
+		requested_user = user.strip()
+		if requested_user == "":
+			device_doc.user = None
+		else:
+			if session_user == "Guest" and not cint(settings.allow_guest_reference_binding):
+				frappe.throw(
+					_("Guest sessions cannot bind user unless enabled in FCM Settings."),
+					frappe.PermissionError,
+				)
+			if (
+				session_user != "Guest"
+				and requested_user != session_user
+				and "System Manager" not in frappe.get_roles()
+				and not cint(settings.allow_guest_reference_binding)
+			):
+				frappe.throw(
+					_("Not permitted to bind device to another user."),
+					frappe.PermissionError,
+				)
+			if not frappe.db.exists("User", requested_user):
+				frappe.throw(_("User {0} does not exist.").format(requested_user), frappe.ValidationError)
+			device_doc.user = requested_user
+	elif session_user != "Guest":
 		device_doc.user = session_user
 	elif is_new:
 		device_doc.user = None
@@ -147,6 +171,7 @@ def unregister_device(
 	fcm_token: str | None = None,
 	device_id: str | None = None,
 	fcm_app: str | None = None,
+	clear_user: int | str = 1,
 ):
 	"""Deactivate a registered FCM Device (e.g. on user logout)."""
 	token = (fcm_token or "").strip()
@@ -173,8 +198,13 @@ def unregister_device(
 	elif device_doc.user and device_doc.user != session_user and "System Manager" not in frappe.get_roles():
 		frappe.throw(_("Not permitted to unregister another user's device."), frappe.PermissionError)
 
+	prev_user = device_doc.user
 	device_doc.is_active = 0
+	if cint(clear_user):
+		device_doc.user = None
 	device_doc.save(ignore_permissions=True)
+	if cint(clear_user) and prev_user and prev_user != "Guest":
+		device_doc._refresh_user_after_deactivate(prev_user, removed_token=device_doc.fcm_token)
 
 	return {"status": "success", "device_name": device_doc.name, "message": _("Device deactivated.")}
 
@@ -204,34 +234,54 @@ def _resolve_inbox_scope(
 	fcm_app: str | None = None,
 	device_id: str | None = None,
 	fcm_token: str | None = None,
-) -> dict:
-	"""Build safe filters scoping FCM Inbox to the current user or verified guest device."""
+	user: str | None = None,
+) -> tuple[dict, list | None, dict]:
+	"""Build safe filters scoping FCM Inbox to the current user or verified device."""
 	session_user = frappe.session.user
 	filters = {}
 	if fcm_app:
 		filters["fcm_app"] = fcm_app
 
+	token = (fcm_token or "").strip()
+	if token and device_id:
+		device_filters = {"token_hash": compute_token_hash(token), "device_id": device_id.strip()}
+		if fcm_app:
+			device_filters["fcm_app"] = fcm_app
+		device = frappe.db.get_value(
+			"FCM Device",
+			device_filters,
+			["name", "user"],
+			as_dict=True,
+		)
+		if not device:
+			frappe.throw(_("Invalid device_id or fcm_token."), frappe.PermissionError)
+
+		if device.user and device.user != "Guest":
+			return (
+				filters,
+				[["user", "=", device.user], ["fcm_device", "=", device.name]],
+				{"user": device.user, "fcm_device": device.name},
+			)
+
+		filters["fcm_device"] = device.name
+		return filters, None, {"fcm_device": device.name}
+
+	if user and user.strip():
+		requested_user = user.strip()
+		if session_user != "Guest" and (
+			requested_user == session_user or "System Manager" in frappe.get_roles()
+		):
+			filters["user"] = requested_user
+			return filters, None, {"user": requested_user}
+
 	if session_user != "Guest":
 		filters["user"] = session_user
-		return filters
+		return filters, None, {"user": session_user}
 
-	token = (fcm_token or "").strip()
-	if not token or not device_id:
-		frappe.throw(
-			_("Authenticated session or both device_id and fcm_token are required."),
-			frappe.PermissionError,
-		)
-
-	device_name = frappe.db.get_value(
-		"FCM Device",
-		{"token_hash": compute_token_hash(token), "device_id": device_id.strip()},
-		"name",
+	frappe.throw(
+		_("Authenticated session or both device_id and fcm_token are required."),
+		frappe.PermissionError,
 	)
-	if not device_name:
-		frappe.throw(_("Invalid device_id or fcm_token."), frappe.PermissionError)
-
-	filters["fcm_device"] = device_name
-	return filters
 
 
 @frappe.whitelist(allow_guest=True)
@@ -242,10 +292,13 @@ def get_notifications(
 	fcm_app: str | None = None,
 	device_id: str | None = None,
 	fcm_token: str | None = None,
+	user: str | None = None,
 	unread_only: int | str = 0,
 ):
-	"""Fetch paginated in-app notification inbox items for the current user or guest device."""
-	filters = _resolve_inbox_scope(fcm_app=fcm_app, device_id=device_id, fcm_token=fcm_token)
+	"""Fetch paginated in-app notification inbox items for the current user or verified device."""
+	filters, or_filters, _scope_info = _resolve_inbox_scope(
+		fcm_app=fcm_app, device_id=device_id, fcm_token=fcm_token, user=user
+	)
 	unread_filters = {**filters, "is_read": 0}
 
 	if cint(unread_only):
@@ -258,6 +311,7 @@ def get_notifications(
 	rows = frappe.get_all(
 		"FCM Inbox",
 		filters=filters,
+		or_filters=or_filters,
 		fields=[
 			"name",
 			"fcm_app",
@@ -309,7 +363,13 @@ def get_notifications(
 			}
 		)
 
-	unread_count = frappe.db.count("FCM Inbox", filters=unread_filters)
+	count_rows = frappe.get_all(
+		"FCM Inbox",
+		filters=unread_filters,
+		or_filters=or_filters,
+		fields=["count(name) as cnt"],
+	)
+	unread_count = cint(count_rows[0].cnt) if count_rows else 0
 	return {"unread_count": unread_count, "items": items}
 
 
@@ -318,14 +378,18 @@ def mark_as_read(
 	inbox_id: str,
 	device_id: str | None = None,
 	fcm_token: str | None = None,
+	user: str | None = None,
 ):
 	"""Mark a single FCM Inbox entry as read."""
-	scope = _resolve_inbox_scope(device_id=device_id, fcm_token=fcm_token)
+	_filters, _or_filters, scope_info = _resolve_inbox_scope(
+		device_id=device_id, fcm_token=fcm_token, user=user
+	)
 	inbox = frappe.get_doc("FCM Inbox", inbox_id)
 
-	if "user" in scope and inbox.user != scope["user"]:
-		frappe.throw(_("Not permitted to update this inbox notification."), frappe.PermissionError)
-	if "fcm_device" in scope and inbox.fcm_device != scope["fcm_device"]:
+	allowed = (scope_info.get("user") and inbox.user == scope_info["user"]) or (
+		scope_info.get("fcm_device") and inbox.fcm_device == scope_info["fcm_device"]
+	)
+	if not allowed:
 		frappe.throw(_("Not permitted to update this inbox notification."), frappe.PermissionError)
 
 	if not inbox.is_read:
@@ -341,11 +405,14 @@ def mark_all_as_read(
 	fcm_app: str | None = None,
 	device_id: str | None = None,
 	fcm_token: str | None = None,
+	user: str | None = None,
 ):
 	"""Mark all unread FCM Inbox entries for the user or verified device as read."""
-	scope = _resolve_inbox_scope(fcm_app=fcm_app, device_id=device_id, fcm_token=fcm_token)
-	scope["is_read"] = 0
-	unread_names = frappe.get_all("FCM Inbox", filters=scope, pluck="name")
+	filters, or_filters, _scope_info = _resolve_inbox_scope(
+		fcm_app=fcm_app, device_id=device_id, fcm_token=fcm_token, user=user
+	)
+	filters["is_read"] = 0
+	unread_names = frappe.get_all("FCM Inbox", filters=filters, or_filters=or_filters, pluck="name")
 	now = now_datetime()
 	for name in unread_names:
 		frappe.db.set_value("FCM Inbox", name, {"is_read": 1, "read_at": now}, update_modified=False)

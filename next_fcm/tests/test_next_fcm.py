@@ -199,3 +199,51 @@ class TestNextFCM(FrappeTestCase):
 		self.assertEqual(log_doc.status, "Success")
 		self.assertEqual(log_doc.success_count, 1)
 		self.assertEqual(log_doc.failure_count, 0)
+
+	def test_explicit_user_binding_and_device_scoped_inbox(self):
+		anon = register_device(
+			fcm_token="shared-token-anon",
+			device_id="shared-dev-anon",
+			platform="Android",
+			language="en",
+			user="",
+		)
+		self.assertIsNone(anon["user"])
+
+		bound = register_device(
+			fcm_token="shared-token-bound",
+			device_id="shared-dev-bound",
+			platform="Android",
+			language="en",
+			user="Administrator",
+		)
+		self.assertEqual(bound["user"], "Administrator")
+
+		inbox = frappe.get_doc(
+			{
+				"doctype": "FCM Inbox",
+				"fcm_app": "Test Customer App",
+				"user": "Administrator",
+				"fcm_device": bound["device_name"],
+				"device_id": "shared-dev-bound",
+				"title_en": "Shared Token Alert",
+				"body_en": "Scoped by device_id and fcm_token",
+				"sent_at": "2026-12-15 10:00:00",
+				"is_read": 0,
+			}
+		).insert(ignore_permissions=True)
+
+		res = get_notifications(
+			device_id="shared-dev-bound",
+			fcm_token="shared-token-bound",
+			language="en",
+		)
+		self.assertTrue(any(item["id"] == inbox.name for item in res["items"]))
+
+		unreg = unregister_device(
+			fcm_token="shared-token-bound",
+			device_id="shared-dev-bound",
+			clear_user=1,
+		)
+		self.assertEqual(unreg["status"], "success")
+		self.assertIsNone(frappe.db.get_value("FCM Device", bound["device_name"], "user"))
