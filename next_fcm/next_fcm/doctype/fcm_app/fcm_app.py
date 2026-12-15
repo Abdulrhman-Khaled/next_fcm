@@ -19,6 +19,7 @@ def _is_masked_password(value: str | None) -> bool:
 
 class FCMApp(Document):
 	def validate(self):
+		self.firebase_project_id = (self.firebase_project_id or "").strip()
 		self._import_service_account_from_file()
 		self._validate_inline_json()
 		self._update_credentials_status()
@@ -57,8 +58,7 @@ class FCMApp(Document):
 
 		cred_dict = validate_service_account_json(content)
 		self.service_account_json = json.dumps(cred_dict)
-		if not self.firebase_project_id:
-			self.firebase_project_id = cred_dict["project_id"]
+		self._sync_project_id(cred_dict["project_id"])
 
 	def _validate_inline_json(self):
 		if not self.service_account_json or _is_masked_password(self.service_account_json):
@@ -66,8 +66,18 @@ class FCMApp(Document):
 
 		cred_dict = validate_service_account_json(self.service_account_json)
 		self.service_account_json = json.dumps(cred_dict)
+		self._sync_project_id(cred_dict["project_id"])
+
+	def _sync_project_id(self, json_project_id: str):
+		expected = (json_project_id or "").strip()
 		if not self.firebase_project_id:
-			self.firebase_project_id = cred_dict["project_id"]
+			self.firebase_project_id = expected
+		elif self.firebase_project_id != expected:
+			frappe.throw(
+				_("FCM App Firebase Project ID ({0}) does not match Service Account JSON project_id ({1}).").format(
+					self.firebase_project_id, expected
+				)
+			)
 
 	def _update_credentials_status(self):
 		has_inline = bool(self.service_account_json) and not _is_masked_password(self.service_account_json)

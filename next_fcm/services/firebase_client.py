@@ -113,6 +113,7 @@ def get_firebase_app(fcm_app_name: str | None = None, force_reload: bool = False
 			cred_dict = validate_service_account_json(raw_json)
 			cred = credentials.Certificate(cred_dict)
 			options = {}
-			if app_doc.firebase_project_id:
-				options["projectId"] = app_doc.firebase_project_id
+			project_id = (app_doc.firebase_project_id or cred_dict.get("project_id") or "").strip()
+			if project_id:
+				options["projectId"] = project_id
 			return firebase_admin.initialize_app(cred, options=options or None, name=instance_name)
