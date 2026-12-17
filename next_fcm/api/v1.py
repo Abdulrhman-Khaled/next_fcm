@@ -1,3 +1,8 @@
+import functools
+import inspect
+import json
+import time
+
 import frappe
 from frappe import _
 from frappe.utils import cint, now_datetime
@@ -8,6 +13,108 @@ from next_fcm.services.topic_service import _normalize_topic_list, sync_device_t
 
 VALID_PLATFORMS = {"Android", "iOS", "Web"}
 VALID_LANGUAGES = {"en", "ar"}
+
+
+def _mask_token(token: str | None) -> str:
+	raw = (token or "").strip()
+	if not raw:
+		return ""
+	if len(raw) <= 16:
+		return "***"
+	return f"{raw[:8]}...{raw[-6:]}"
+
+
+def _record_api_error_log(endpoint: str, exc: Exception, params: dict, duration_ms: int = 0) -> None:
+	"""Persist failed API call diagnostics into FCM Log without masking the original error."""
+	try:
+		in_test = bool(getattr(frappe.flags, "in_test", False))
+		if not in_test:
+			frappe.db.rollback()
+
+		requested_app = (params.get("fcm_app") or "").strip()
+		valid_app = requested_app if (requested_app and frappe.db.exists("FCM App", requested_app)) else None
+
+		ref_dt = (params.get("reference_doctype") or "").strip()
+		ref_name = (params.get("reference_name") or "").strip()
+		valid_ref_dt = None
+		valid_ref_name = None
+		if ref_dt and ref_name and frappe.db.exists("DocType", ref_dt) and frappe.db.exists(ref_dt, ref_name):
+			valid_ref_dt = ref_dt
+			valid_ref_name = ref_name
+
+		sanitized_params = {}
+		for key, val in (params or {}).items():
+			if key == "fcm_token":
+				sanitized_params[key] = _mask_token(str(val) if val is not None else "")
+			else:
+				sanitized_params[key] = val
+
+		session_user = getattr(getattr(frappe, "session", None), "user", None) or "Guest"
+		snapshot = {
+			"endpoint": f"next_fcm.api.v1.{endpoint}",
+			"session_user": session_user,
+			"params": sanitized_params,
+			"error_type": exc.__class__.__name__,
+			"error_message": str(exc),
+			"traceback": frappe.get_traceback(),
+		}
+
+		target_summary = (
+			f"API {endpoint} | app={requested_app or '-'} | user={params.get('user') or session_user}"
+		)[:140]
+		error_summary = f"[{endpoint}] {exc.__class__.__name__}: {exc}"[:500]
+
+		log_doc = frappe.get_doc(
+			{
+				"doctype": "FCM Log",
+				"source_type": "API Call",
+				"fcm_app": valid_app,
+				"status": "Failed",
+				"sent_at": now_datetime(),
+				"duration_ms": duration_ms,
+				"reference_doctype": valid_ref_dt,
+				"reference_name": valid_ref_name,
+				"total_targeted": 0,
+				"success_count": 0,
+				"failure_count": 1,
+				"target_summary": target_summary,
+				"error_summary": error_summary,
+				"payload_snapshot": json.dumps(snapshot, default=str, indent=2),
+			}
+		)
+		log_doc.insert(ignore_permissions=True, ignore_links=True)
+
+		if not in_test:
+			frappe.db.commit()
+	except Exception:
+		pass
+
+
+def _log_api_errors(endpoint_name: str):
+	"""Decorator that logs unhandled exceptions from v1 API endpoints to FCM Log."""
+
+	def decorator(fn):
+		sig = inspect.signature(fn)
+
+		@functools.wraps(fn)
+		def wrapper(*args, **kwargs):
+			started = time.perf_counter()
+			try:
+				return fn(*args, **kwargs)
+			except Exception as exc:
+				params = {}
+				try:
+					bound = sig.bind_partial(*args, **kwargs)
+					params = dict(bound.arguments)
+				except Exception:
+					params = dict(kwargs)
+				duration_ms = int((time.perf_counter() - started) * 1000)
+				_record_api_error_log(endpoint_name, exc, params, duration_ms=duration_ms)
+				raise
+
+		return wrapper
+
+	return decorator
 
 
 def _resolve_device_language(language: str | None, settings) -> str:
@@ -35,6 +142,7 @@ def _find_existing_device(fcm_app: str, token_hash: str, device_id: str | None =
 
 
 @frappe.whitelist(allow_guest=True)
+@_log_api_errors("register_device")
 def register_device(
 	fcm_token: str,
 	device_id: str | None = None,
@@ -151,6 +259,19 @@ def register_device(
 			topic_sync = sync_device_topics(device_doc, subscribe=all_topics)
 		except Exception as exc:
 			frappe.log_error(frappe.get_traceback(), "Next FCM Topic Auto-Subscribe Error")
+			_record_api_error_log(
+				"register_device:auto_subscribe_topics",
+				exc,
+				{
+					"fcm_app": resolved_app,
+					"device_id": device_id,
+					"fcm_token": token,
+					"topics": all_topics,
+					"user": device_doc.user,
+					"reference_doctype": device_doc.reference_doctype,
+					"reference_name": device_doc.reference_name,
+				},
+			)
 			topic_sync["failed"].append({"error": str(exc)})
 
 	return {
@@ -167,6 +288,7 @@ def register_device(
 
 
 @frappe.whitelist(allow_guest=True)
+@_log_api_errors("unregister_device")
 def unregister_device(
 	fcm_token: str | None = None,
 	device_id: str | None = None,
@@ -210,6 +332,7 @@ def unregister_device(
 
 
 @frappe.whitelist(allow_guest=True)
+@_log_api_errors("manage_topic_subscription")
 def manage_topic_subscription(
 	fcm_token: str,
 	subscribe=None,
@@ -285,6 +408,7 @@ def _resolve_inbox_scope(
 
 
 @frappe.whitelist(allow_guest=True)
+@_log_api_errors("get_notifications")
 def get_notifications(
 	limit: int | str = 20,
 	offset: int | str = 0,
@@ -374,6 +498,7 @@ def get_notifications(
 
 
 @frappe.whitelist(allow_guest=True)
+@_log_api_errors("mark_as_read")
 def mark_as_read(
 	inbox_id: str,
 	device_id: str | None = None,
@@ -401,6 +526,7 @@ def mark_as_read(
 
 
 @frappe.whitelist(allow_guest=True)
+@_log_api_errors("mark_all_as_read")
 def mark_all_as_read(
 	fcm_app: str | None = None,
 	device_id: str | None = None,
@@ -421,6 +547,7 @@ def mark_all_as_read(
 
 
 @frappe.whitelist()
+@_log_api_errors("send_notification")
 def send_notification(
 	title_en: str = "",
 	body_en: str = "",

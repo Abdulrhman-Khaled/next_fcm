@@ -293,3 +293,23 @@ class TestNextFCM(FrappeTestCase):
 		notif.route_doctype = "User"
 		with self.assertRaises(frappe.ValidationError):
 			notif.validate()
+
+	def test_api_errors_logged_in_fcm_log(self):
+		with self.assertRaises(frappe.ValidationError):
+			register_device(
+				fcm_token="err-token-1234567890abcdef",
+				device_id="err-dev-1",
+				fcm_app="NonExistentApp",
+			)
+
+		logs = frappe.get_all(
+			"FCM Log",
+			filters={"source_type": "API Call", "status": "Failed"},
+			fields=["name", "fcm_app", "error_summary", "target_summary"],
+			order_by="creation desc",
+			limit=5,
+		)
+		self.assertTrue(
+			any("NonExistentApp" in (row.error_summary or "") for row in logs),
+			"Expected failed register_device call to be logged in FCM Log",
+		)
